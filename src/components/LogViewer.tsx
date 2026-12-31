@@ -100,7 +100,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
         <div className="flex-1 w-full flex flex-col md:flex-row gap-3 items-center">
           {/* Search bar */}
           <div className="relative w-full md:max-w-xs font-mono">
-            <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-500" />
+            <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
             <input
               type="text"
               placeholder="Search logs by IP, User, details..."
@@ -112,8 +112,9 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
 
           {/* Type dropdown */}
           <div className="flex items-center gap-1.5 w-full md:w-auto font-mono">
-            <Filter className="w-3.5 h-3.5 text-slate-500 flex-shrink-0" />
+            <Filter className="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
             <select
+              aria-label="Filter by event type"
               value={eventTypeFilter}
               onChange={(e) => setEventTypeFilter(e.target.value)}
               className="w-full md:w-auto bg-slate-950 border border-slate-900 text-slate-300 text-xs py-1.5 px-3 rounded focus:outline-none focus:border-red-500"
@@ -130,6 +131,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
           {/* Status dropdown */}
           <div className="w-full md:w-auto font-mono">
             <select
+              aria-label="Filter by status"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="w-full md:w-auto bg-slate-950 border border-slate-900 text-slate-300 text-xs py-1.5 px-3 rounded focus:outline-none focus:border-red-500"
@@ -168,7 +170,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
       {/* Form modal block */}
       {showAddForm && (
         <div className="bg-[#0b0f19] border border-slate-900 rounded p-5 shadow-2xl space-y-4 animate-fadeIn">
-          <div className="flex items-start justify-between border-b border-slate-850 pb-3">
+          <div className="flex items-start justify-between border-b border-slate-800 pb-3">
             <div>
               <h4 className="font-display font-semibold text-slate-200 text-sm flex items-center gap-1.5">
                 <ShieldAlert className="w-4 h-4 text-red-500" />
@@ -180,25 +182,25 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
             </div>
             {/* Quick attack injector options */}
             <div className="flex items-center gap-2">
-              <span className="text-[10px] uppercase font-bold text-slate-500 mr-1.5 font-mono">QUICK ATTACK TEMPLATES:</span>
+              <span className="text-[11px] uppercase font-bold text-slate-400 mr-1.5 font-mono">QUICK ATTACK TEMPLATES:</span>
               <button 
                 type="button"
                 onClick={() => loadAttackTemplate('brute_force')}
-                className="text-[10px] font-semibold px-2 py-1 bg-red-950/40 text-rose-400 hover:bg-red-950/80 rounded border border-rose-900/30 transition-all"
+                className="text-[11px] font-semibold px-2 py-1 bg-red-950/40 text-rose-400 hover:bg-red-950/80 rounded border border-rose-900/30 transition-all"
               >
                 Failed Login
               </button>
               <button 
                 type="button"
                 onClick={() => loadAttackTemplate('impossible_travel')}
-                className="text-[10px] font-semibold px-2 py-1 bg-amber-950/40 text-amber-400 hover:bg-amber-950/80 rounded border border-amber-900/30 transition-all"
+                className="text-[11px] font-semibold px-2 py-1 bg-amber-950/40 text-amber-400 hover:bg-amber-950/80 rounded border border-amber-900/30 transition-all"
               >
                 Login (VPN IP)
               </button>
               <button 
                 type="button"
                 onClick={() => loadAttackTemplate('privilege_escalation')}
-                className="text-[10px] font-semibold px-2 py-1 bg-purple-950/40 text-purple-400 hover:bg-purple-950/80 rounded border border-purple-900/30 transition-all"
+                className="text-[11px] font-semibold px-2 py-1 bg-purple-950/40 text-purple-400 hover:bg-purple-950/80 rounded border border-purple-900/30 transition-all"
               >
                 Restricted Sudo File
               </button>
@@ -208,7 +210,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
           <form onSubmit={handleFormSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-4">
             {/* User */}
             <div className="md:col-span-3 space-y-1">
-              <label className="text-xs text-slate-450 font-medium">Username</label>
+              <label className="text-xs text-slate-400 font-medium">Username</label>
               <input
                 type="text"
                 required
@@ -234,8 +236,9 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
 
             {/* Event Type */}
             <div className="md:col-span-3 space-y-1">
-              <label className="text-xs text-slate-450 font-medium">Event Type</label>
+              <label className="text-xs text-slate-400 font-medium">Event Type</label>
               <select
+              aria-label="Event type"
                 value={newEventType}
                 onChange={(e) => setNewEventType(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-900 focus:border-red-500 rounded text-slate-200 outline-none font-mono"
@@ -250,8 +253,9 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
 
             {/* Status */}
             <div className="md:col-span-3 space-y-1">
-              <label className="text-xs text-slate-450 font-medium">Status</label>
+              <label className="text-xs text-slate-400 font-medium">Status</label>
               <select
+              aria-label="Status"
                 value={newStatus}
                 onChange={(e) => setNewStatus(e.target.value)}
                 className="w-full px-3 py-1.5 text-xs bg-slate-950 border border-slate-900 focus:border-red-500 rounded text-slate-200 outline-none font-mono"
@@ -263,7 +267,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
 
             {/* Details */}
             <div className="md:col-span-9 space-y-1">
-              <label className="text-xs text-slate-450 font-medium">Activity Details</label>
+              <label className="text-xs text-slate-400 font-medium">Activity Details</label>
               <input
                 type="text"
                 required
@@ -309,10 +313,10 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
 
       {/* Main Table View */}
       <div className="bg-[#0b0f19] border border-slate-900 rounded overflow-hidden shadow-md">
-        <div className="overflow-x-auto max-h-[550px]">
+        <div tabIndex={0} role="region" aria-label="Log records" className="overflow-x-auto max-h-[550px]">
           <table className="w-full text-left border-collapse font-sans text-xs">
             <thead>
-              <tr className="bg-slate-950/80 border-b border-slate-800 text-slate-400 uppercase font-mono tracking-wider font-semibold text-[10px]">
+              <tr className="bg-slate-950/80 border-b border-slate-800 text-slate-400 uppercase font-mono tracking-wider font-semibold text-[11px]">
                 <th className="px-5 py-3">ID</th>
                 <th className="px-5 py-3">Timestamp (UTC)</th>
                 <th className="px-5 py-3">Username</th>
@@ -326,7 +330,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
             <tbody className="divide-y divide-slate-800/40 text-slate-300 font-mono">
               {filteredLogs.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-12 text-center text-slate-500">
+                  <td colSpan={8} className="px-5 py-12 text-center text-slate-400">
                     No log records match the current filters. Search query returned 0 rows.
                   </td>
                 </tr>
@@ -337,14 +341,14 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
 
                   return (
                     <tr key={log.id} className="hover:bg-slate-950/20 transition-all">
-                      <td className="px-5 py-3 text-slate-500 font-bold">{log.id}</td>
+                      <td className="px-5 py-3 text-slate-400 font-bold">{log.id}</td>
                       <td className="px-5 py-3 text-slate-400 truncate max-w-[150px]">
                         {log.timestamp.toISOString().replace('T', ' ').substring(0, 19)}
                       </td>
                       <td className="px-5 py-3 font-semibold text-slate-200">{log.username}</td>
                       <td className="px-5 py-3 text-slate-300 font-semibold">{log.ip_address}</td>
                       <td className="px-5 py-3 truncate">
-                        <span className="bg-slate-950 px-2 py-0.5 border border-slate-800 rounded font-bold text-[10px]">
+                        <span className="bg-slate-950 px-2 py-0.5 border border-slate-800 rounded font-bold text-[11px]">
                           {log.event_type}
                         </span>
                       </td>
@@ -370,11 +374,11 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
                       </td>
                       <td className="px-5 py-3">
                         {log.is_admin ? (
-                          <span className="bg-rose-950/50 text-rose-400 border border-rose-900/30 font-bold text-[9px] px-1.5 py-0.5 rounded uppercase">
+                          <span className="bg-rose-950/50 text-rose-400 border border-rose-900/30 font-bold text-[11px] px-1.5 py-0.5 rounded uppercase">
                             Admin
                           </span>
                         ) : (
-                          <span className="text-slate-600 font-bold text-[9px] uppercase">
+                          <span className="text-slate-400 font-bold text-[11px] uppercase">
                             Std
                           </span>
                         )}
@@ -387,7 +391,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
           </table>
         </div>
         {/* Table summary line */}
-        <div className="bg-slate-950/80 px-5 py-3 border-t border-slate-800 flex justify-between items-center text-[10px] text-slate-500 font-mono">
+        <div className="bg-slate-950/80 px-5 py-3 border-t border-slate-800 flex justify-between items-center text-[11px] text-slate-400 font-mono">
           <span>INGEST STATISTICS: SHOWING {filteredLogs.length} OF {logs.length} LOG RECORDED DATA</span>
           <span>SYSTEM CHRONO ORDER: ACTIVE</span>
         </div>

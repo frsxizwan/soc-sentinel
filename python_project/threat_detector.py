@@ -85,6 +85,7 @@ class ThreatDetector:
                     break
                 if log['ip_address'] == ip and log['event_type'] == 'login' and log['status'] == 'failed':
                     failures_from_ip.append(log)
+            failures_from_ip.reverse()  # oldest first, so an alert is dated by its last event
 
             # Analyze failures within the window
             if len(failures_from_ip) >= limit:
@@ -94,7 +95,7 @@ class ThreatDetector:
                 # Check if we have already alerted for this window/incident cluster to prevent duplicate alerts
                 already_alerted = False
                 for alt in self.alerts:
-                    if alt['category'] in ("BRUTE_FORCE", "PASSWORD_SPRAY") and alt['ip_address'] == ip:
+                    if alt['category'] in ("BRUTE_FORCE", "BRUTE_FORCE_SUCCESS", "PASSWORD_SPRAY") and alt['ip_address'] == ip:
                         # If the time difference is within the window, skip duplicate
                         if abs((alt['timestamp'] - current_time).total_seconds()) < window_seconds:
                             already_alerted = True
@@ -135,7 +136,7 @@ class ThreatDetector:
                         )
                     else:
                         details = (f"IP address {ip} performed brute-force attempts on username '{target_user}' "
-                                   f"with {len(failures_from_ip)} failures inside a 5-minute sliding window.")
+                                   f"with {len(failures_from_ip)} failures inside a {round(window_seconds / 60)}-minute sliding window.")
                         self._create_alert(
                             title="Brute Force Attack Attempt",
                             category="BRUTE_FORCE",
@@ -148,7 +149,7 @@ class ThreatDetector:
                 else:
                     # PASSWORD SPRAY DETECTED
                     details = (f"IP address {ip} conducted password-spraying attacks against {len(targeted_users)} accounts "
-                               f"({', '.join(list(targeted_users)[:4])}...) with {len(failures_from_ip)} total failures in a 5-minute window.")
+                               f"({', '.join(list(targeted_users)[:4])}...) with {len(failures_from_ip)} total failures in a {round(window_seconds / 60)}-minute window.")
                     self._create_alert(
                         title="Password Spray Attack Detected",
                         category="PASSWORD_SPRAY",
@@ -262,7 +263,7 @@ class ThreatDetector:
                         continue
 
                     details = (f"Interactive logon by user '{log['username']}' at {log['raw_timestamp']} "
-                               f"({login_hour:02d}:{log['timestamp'].minute:02d} local time) which is outside "
+                               f"({login_hour:02d}:{log['timestamp'].minute:02d} UTC) which is outside "
                                f"normal working hours (Off-hours window: {start_hour}AM-{end_hour}AM).")
                     
                     # Off-hours logins by admins are treated with higher baseline severity

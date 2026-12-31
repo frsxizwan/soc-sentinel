@@ -1,0 +1,7 @@
+node_modules/
+dist/
+__pycache__/
+.pytest_cache/
+*.pyc
+soc_incident_report.*
+.env*

@@ -11,7 +11,7 @@ that the Threat Detector and Risk Engine can analyze reliably.
 
 import csv
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 class LogParser:
@@ -60,6 +60,11 @@ class LogParser:
                         except ValueError:
                             # Fallback parse format for common CSV exports
                             timestamp = datetime.strptime(raw_time, "%Y-%m-%d %H:%M:%S")
+
+                        # Everything is compared in UTC. A time without a zone is taken as UTC.
+                        if timestamp.tzinfo is None:
+                            timestamp = timestamp.replace(tzinfo=timezone.utc)
+                        timestamp = timestamp.astimezone(timezone.utc)
 
                         # 2. Normalize Booleans
                         is_admin = is_admin_str in ('true', '1', 'yes', 'y')

@@ -24,7 +24,7 @@ export default function CodeExplorer() {
         
         {/* Workspace Root Folder structure */}
         <div className="space-y-1">
-          <div className="flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+          <div className="flex items-center gap-1.5 px-2 py-1 text-xs font-semibold text-slate-400 uppercase tracking-wider">
             <HardDrive className="w-3.5 h-3.5" />
             Project Root
           </div>
@@ -50,7 +50,7 @@ export default function CodeExplorer() {
                   ) : isCsv ? (
                     <FileText className={`w-4 h-4 flex-shrink-0 ${isSelected ? 'text-green-400' : 'text-green-500/80'}`} />
                   ) : (
-                    <FileText className={`w-4 h-4 flex-shrink-0 ${isSelected ? 'text-yellow-400' : 'text-slate-500'}`} />
+                    <FileText className={`w-4 h-4 flex-shrink-0 ${isSelected ? 'text-yellow-400' : 'text-slate-400'}`} />
                   )}
                   <span className="truncate flex-1">{file.name}</span>
                 </button>
@@ -108,22 +108,22 @@ export default function CodeExplorer() {
             i
           </div>
           <div>
-            <span className="font-semibold text-slate-200 uppercase tracking-wider block text-[10px] mb-0.5">Module Functionality</span>
+            <span className="font-semibold text-slate-200 uppercase tracking-wider block text-[11px] mb-0.5">Module Functionality</span>
             {activeFile.description}
           </div>
         </div>
 
         {/* Code Content Area */}
-        <div className="flex-1 overflow-auto font-mono text-sm leading-6 p-4 text-slate-300 select-text">
+        <div tabIndex={0} role="region" aria-label="Code" className="flex-1 overflow-auto font-mono text-sm leading-6 p-4 text-slate-300 select-text">
           <div className="flex gap-4">
             {/* Fake line numbers */}
-            <div className="text-right text-slate-600 select-none text-xs border-r border-slate-800/50 pr-3.5 text-opacity-50">
+            <div className="text-right text-slate-400 select-none text-xs border-r border-slate-800/50 pr-3.5 text-opacity-50">
               {activeFile.code.split('\n').map((_, i) => (
                 <div key={i} className="h-6">{i + 1}</div>
               ))}
             </div>
             {/* Raw preformatted code with syntax coloring tricks */}
-            <pre className="text-xs overflow-x-auto text-slate-300 flex-1 whitespace-pre">
+            <pre className="text-xs text-slate-300 flex-1 w-max whitespace-pre">
               <code className="block leading-6">{highlightPythonCode(activeFile.code, activeFile.language)}</code>
             </pre>
           </div>
@@ -143,7 +143,7 @@ function highlightPythonCode(code: string, language: string): React.ReactNode[] 
   return lines.map((line, idx) => {
     // 1. Comments
     if (line.trim().startsWith('#')) {
-      return <span key={idx} className="text-slate-500 italic block h-6">{line}</span>;
+      return <span key={idx} className="text-slate-400 italic block h-6">{line}</span>;
     }
 
     // 2. Python strings or docstrings

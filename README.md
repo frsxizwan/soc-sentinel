@@ -26,3 +26,27 @@ Repeated authentication failure analysis
 Python 3.x
 No external APIs required
 CSV-based log processing
+
+▶️ Try it
+In the browser: https://faris-studio-omega.vercel.app/soc-sentinel (one made-up day of logs, nothing you change leaves your browser)
+
+On your computer:
+
+```bash
+cd python_project && python3 main.py --file sample_logs.csv   # the Python tool
+npm install && npm run dev                                    # the browser version
+```
+
+✅ Tests
+
+```bash
+pytest        # the parser, every rule, the scoring, and the whole sample day
+npm test      # the browser version, which must give the same alerts as Python
+```
+
+Both read `python_project/tests/expected_alerts.json`, so the two versions cannot drift apart. The tests found and fixed four things:
+
+- one break-in was reported again for every extra failed login
+- a time without a zone stopped the parser
+- alerts were dated by their first event instead of their last
+- the browser version counted night hours in the visitor's own time zone

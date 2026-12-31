@@ -159,7 +159,7 @@ export default function TerminalSimulation({ logs, alerts, metrics, onSimComplet
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse ml-1.5" />
         </div>
         <div className="flex items-center gap-3">
-          <span className="text-slate-500 text-[10px]">Python Engine Sim v1.2</span>
+          <span className="text-slate-400 text-[11px]">Python Engine Sim v1.2</span>
           <div className="flex gap-1.5">
             <span className="w-3 h-3 rounded-full bg-slate-900"></span>
             <span className="w-3 h-3 rounded-full bg-slate-900"></span>
@@ -182,7 +182,7 @@ export default function TerminalSimulation({ logs, alerts, metrics, onSimComplet
             disabled={isPlaying}
             className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded transition-all shadow-md active:scale-95 uppercase tracking-wide ${
               isPlaying
-                ? 'bg-slate-900 text-slate-500 cursor-not-allowed border border-slate-800'
+                ? 'bg-slate-900 text-slate-400 cursor-not-allowed border border-slate-800'
                 : 'bg-red-600 hover:bg-red-500 text-white hover:shadow-red-500/10'
             }`}
           >
@@ -211,6 +211,9 @@ export default function TerminalSimulation({ logs, alerts, metrics, onSimComplet
       {/* Retro CRT Terminal Screen */}
       <div 
         ref={scrollRef}
+        tabIndex={0}
+        role="region"
+        aria-label="Console output"
         className="flex-1 bg-black text-emerald-400 font-mono text-xs overflow-auto p-5 select-text leading-relaxed relative flex flex-col"
         style={{
           boxShadow: 'inset 0 0 40px rgba(0,0,0,0.9)',
@@ -222,13 +225,13 @@ export default function TerminalSimulation({ logs, alerts, metrics, onSimComplet
         <div className="absolute inset-0 pointer-events-none bg-gradient-to-b from-transparent via-red-500/5 to-transparent h-1/2 animate-pulse" />
 
         {terminalLines.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-500 text-center space-y-3 font-sans max-w-md mx-auto py-12">
+          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 text-center space-y-3 font-sans max-w-md mx-auto py-12">
             <div className="p-4 bg-slate-900/60 rounded-full border border-slate-800 shadow-xl">
               <Terminal className="w-8 h-8 text-slate-400" />
             </div>
             <div className="space-y-1">
               <h5 className="font-semibold text-slate-300">Terminal Idle</h5>
-              <p className="text-xs text-slate-500 font-mono">
+              <p className="text-xs text-slate-400 font-mono">
                 Click "Run Python Script" to fire up the SOC pipeline. Watch logs stream through our ingestion, rule mapping, and scoring phases.
               </p>
             </div>

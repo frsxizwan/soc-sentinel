@@ -118,7 +118,7 @@ export default function IncidentReportViewer({ alerts, metrics, logs, ruleSettin
       {/* LEFT: Notes Editor & Actions (4 Cols) */}
       <div className="lg:col-span-4 bg-[#0b0f19] border border-slate-900 rounded p-5 flex flex-col justify-between overflow-y-auto shadow-md">
         <div className="space-y-5">
-          <div className="border-b border-slate-850 pb-3 flex items-center gap-2">
+          <div className="border-b border-slate-800 pb-3 flex items-center gap-2">
             <PenTool className="w-4 h-4 text-red-500" />
             <h4 className="text-sm font-display font-semibold text-slate-200">Incident Analyst Desk</h4>
           </div>
@@ -126,13 +126,13 @@ export default function IncidentReportViewer({ alerts, metrics, logs, ruleSettin
           {/* Form to append analyst annotations */}
           <form onSubmit={handleSaveNotes} className="space-y-3 font-mono">
             <div className="space-y-1">
-              <label className="text-xs text-slate-450 font-medium">Add Analyst Assessment Notes</label>
+              <label className="text-xs text-slate-400 font-medium">Add Analyst Assessment Notes</label>
               <textarea
                 value={analystNotes}
                 onChange={(e) => setAnalystNotes(e.target.value)}
                 rows={5}
                 placeholder="Write your diagnostic investigation results here... E.g. Confirmed IP 198.51.100.42 was attempting password spraying. Root logins suspended."
-                className="w-full p-3 text-xs bg-slate-950 border border-slate-900 focus:border-red-500 rounded text-slate-200 outline-none placeholder-slate-650 font-sans"
+                className="w-full p-3 text-xs bg-slate-950 border border-slate-900 focus:border-red-500 rounded text-slate-200 outline-none placeholder-slate-600 font-sans"
               />
             </div>
             <button
@@ -145,7 +145,7 @@ export default function IncidentReportViewer({ alerts, metrics, logs, ruleSettin
 
           {/* Incident Severity Badge block */}
           <div className="bg-slate-950/60 p-4 border border-slate-900 rounded space-y-2.5 font-mono">
-            <span className="text-[10px] uppercase font-extrabold text-slate-500 tracking-wider block">Investigation Status</span>
+            <span className="text-[11px] uppercase font-extrabold text-slate-400 tracking-wider block">Investigation Status</span>
             
             <div className="flex items-center gap-2">
               <div className="p-2 bg-rose-950/30 border border-rose-900/30 text-rose-400 rounded">
@@ -153,16 +153,16 @@ export default function IncidentReportViewer({ alerts, metrics, logs, ruleSettin
               </div>
               <div>
                 <span className="text-xs font-semibold text-slate-200 block font-sans">Critical Triage Active</span>
-                <span className="text-[10px] text-slate-500">MITRE ATT&CK Mapping Complete</span>
+                <span className="text-[11px] text-slate-400">MITRE ATT&CK Mapping Complete</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* SOC Analyst Credits */}
-        <div className="mt-6 bg-slate-950/40 p-3 border border-slate-900 rounded text-[11px] text-slate-400 leading-relaxed font-sans">
-          <span className="font-bold text-slate-350 block mb-1 font-mono uppercase tracking-wider text-[10px]">Incident Playbook</span>
-          Remediation playbooks are loaded based on standard **NIST SP 800-61** containment strategies, supporting automated SOAR integrations.
+        <div className="mt-6 bg-slate-950/40 p-3 border border-slate-900 rounded text-xs text-slate-400 leading-relaxed font-sans">
+          <span className="font-bold text-slate-300 block mb-1 font-mono uppercase tracking-wider text-[11px]">Incident Playbook</span>
+          Remediation playbooks are loaded based on standard NIST SP 800-61 containment strategies, supporting automated SOAR integrations.
         </div>
       </div>
 
@@ -221,8 +221,8 @@ export default function IncidentReportViewer({ alerts, metrics, logs, ruleSettin
         </div>
 
         {/* Display Paper Container */}
-        <div className="flex-1 overflow-auto p-5 font-mono text-xs text-slate-300 leading-relaxed bg-black/40">
-          <pre className="whitespace-pre overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Report" className="flex-1 overflow-auto p-5 font-mono text-xs text-slate-300 leading-relaxed bg-black/40">
+          <pre className="whitespace-pre w-max">
             <code>{activeReport}</code>
           </pre>
         </div>

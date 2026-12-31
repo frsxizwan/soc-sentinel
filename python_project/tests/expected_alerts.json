@@ -1,0 +1,9 @@
+[
+  {"category": "BRUTE_FORCE_SUCCESS", "actor": "admin", "ip": "198.51.100.42", "score": 100, "level": "CRITICAL", "time": "2026-07-01T14:21:05Z", "logs": [6, 7, 8, 9, 10, 11]},
+  {"category": "UNUSUAL_TIME", "actor": "a.vance", "ip": "198.51.100.99", "score": 98, "level": "CRITICAL", "time": "2026-07-01T04:12:05Z", "logs": [25]},
+  {"category": "IMPOSSIBLE_TRAVEL", "actor": "m.rogers", "ip": "45.223.10.12", "score": 88, "level": "CRITICAL", "time": "2026-07-01T15:35:12Z", "logs": [12, 13]},
+  {"category": "PASSWORD_SPRAY", "actor": "MULTIPLE_ACCOUNTS", "ip": "185.220.101.5", "score": 83, "level": "CRITICAL", "time": "2026-07-01T17:02:30Z", "logs": [18, 19, 20, 21, 22]},
+  {"category": "UNUSUAL_TIME", "actor": "b.jones", "ip": "192.168.10.55", "score": 55, "level": "MEDIUM", "time": "2026-07-01T02:14:10Z", "logs": [23]},
+  {"category": "PRIVILEGE_ESCALATION", "actor": "test_user", "ip": "192.168.12.110", "score": 45, "level": "MEDIUM", "time": "2026-07-01T16:46:15Z", "logs": [16]},
+  {"category": "PRIVILEGE_ESCALATION", "actor": "test_user", "ip": "192.168.12.110", "score": 45, "level": "MEDIUM", "time": "2026-07-01T16:47:00Z", "logs": [17]}
+]

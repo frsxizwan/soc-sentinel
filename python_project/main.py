@@ -3,7 +3,7 @@
 """
 Automated Security Log Analyzer & Threat Detection System
 =========================================================
-Created by: Senior Cybersecurity Engineer (SOC Level 3)
+Created by: Faris Izwan
 Description: 
     An advanced command-line utility that ingests CSV log streams, parses and sanitizes
     them, runs stateful behavioral rules to identify intrusion indicators (IoCs), 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { 
   Shield, 
   Terminal, 
@@ -10,10 +10,7 @@ import {
   User, 
   ExternalLink,
   X,
-  Clock,
-  Briefcase,
-  Layers,
-  Sparkles
+  Layers
 } from 'lucide-react';
 
 // Core security logic & helpers
@@ -37,39 +34,19 @@ import TerminalSimulation from './components/TerminalSimulation';
 import IncidentReportViewer from './components/IncidentReportViewer';
 import CodeExplorer from './components/CodeExplorer';
 import GuideView from './components/GuideView';
+import { sampleLogs } from './data/pythonFiles';
 
-// Original raw CSV sample logs to initialize states
-const initialCSVSample = `timestamp,username,ip_address,event_type,status,details,is_admin
-2026-07-01T09:00:15Z,a.vance,192.168.10.25,login,success,Desktop workstation login,false
-2026-07-01T09:05:22Z,a.vance,192.168.10.25,file_access,success,Accessed /share/marketing/q3_plan.pdf,false
-2026-07-01T10:15:00Z,db_sync,10.0.5.14,database_query,success,Synchronized core transaction table,false
-2026-07-01T11:00:00Z,sec_engineer,192.168.10.15,login,success,SOC SIEM workstation connection,true
-2026-07-01T11:15:30Z,sec_engineer,192.168.10.15,configuration_change,success,Updated firewall log forwarding rules,true
-2026-07-01T14:20:01Z,admin,198.51.100.42,login,failed,Invalid password credentials,true
-2026-07-01T14:20:12Z,admin,198.51.100.42,login,failed,Invalid password credentials,true
-2026-07-01T14:20:25Z,admin,198.51.100.42,login,failed,Invalid password credentials,true
-2026-07-01T14:20:38Z,admin,198.51.100.42,login,failed,Invalid password credentials,true
-2026-07-01T14:20:50Z,admin,198.51.100.42,login,failed,Invalid password credentials,true
-2026-07-01T14:21:05Z,admin,198.51.100.42,login,success,Successful login after multiple failures,true
-2026-07-01T15:30:00Z,m.rogers,192.168.10.82,login,success,Workstation login (internal subnet),false
-2026-07-01T15:35:12Z,m.rogers,45.223.10.12,login,success,Login from external IP (Berlin DE VPN),false
-2026-07-01T15:38:00Z,m.rogers,45.223.10.12,file_access,success,Read /share/financials/salaries.xlsx,false
-2026-07-01T16:45:10Z,test_user,192.168.12.110,login,success,Standard login,false
-2026-07-01T16:46:15Z,test_user,192.168.12.110,command_execution,failed,Attempted sudo access to /etc/shadow without privilege,false
-2026-07-01T16:47:00Z,test_user,192.168.12.110,file_access,failed,Unauthorized read on /var/log/secure,false
-2026-07-01T17:01:22Z,unknown_svc,185.220.101.5,login,failed,Authentication failure - username not found,false
-2026-07-01T17:01:35Z,root,185.220.101.5,login,failed,Authentication failure - incorrect password,true
-2026-07-01T17:01:50Z,root,185.220.101.5,login,failed,Authentication failure - incorrect password,true
-2026-07-01T17:02:10Z,root,185.220.101.5,login,failed,Authentication failure - incorrect password,true
-2026-07-01T17:02:30Z,root,185.220.101.5,login,failed,Authentication failure - incorrect password,true
-2026-07-01T02:14:10Z,b.jones,192.168.10.55,login,success,Workstation login (Off-hours),false
-2026-07-01T03:45:00Z,service_agent,10.0.5.20,database_query,success,Regular backup agent execution,false
-2026-07-01T04:12:05Z,a.vance,198.51.100.99,login,success,Domain Controller administrator console login,true
-2026-07-01T18:22:15Z,system_admin,192.168.10.5,login,success,Active Directory synchronization,true
-2026-07-01T18:30:10Z,system_admin,192.168.10.5,configuration_change,success,Modified domain password policy,true
-2026-07-01T19:00:00Z,t.clark,192.168.10.102,login,success,Workstation login,false
-2026-07-01T19:02:45Z,t.clark,192.168.10.102,file_access,success,Read /share/it/passwords.txt.tmp,false
-2026-07-01T19:05:00Z,t.clark,192.168.10.102,command_execution,success,Uploaded local script to domain backup share,false`;
+const tabs = [
+  { id: 'dashboard', label: 'SOC Dashboard', icon: Layers },
+  { id: 'logs', label: 'Security Log Viewer', icon: Database },
+  { id: 'rules', label: 'Rule Configurator', icon: Sliders },
+  { id: 'terminal', label: 'Execution Console', icon: Terminal },
+  { id: 'report', label: 'Triage Incident Report', icon: FileText },
+  { id: 'code', label: 'Python Codebase', icon: FolderCode },
+  { id: 'guide', label: 'SOC Portfolio Guide', icon: BookOpen },
+];
+
+const home = import.meta.env.VITE_HOME_URL;
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('dashboard');
@@ -83,9 +60,28 @@ export default function App() {
   // State for forensic overlay modal
   const [selectedIncident, setSelectedIncident] = useState<SecurityAlert | null>(null);
 
+  const closeIncident = useRef<HTMLButtonElement>(null);
+  const openedFrom = useRef<HTMLElement | null>(null);
+  const inspect = (alert: SecurityAlert) => {
+    openedFrom.current = document.activeElement as HTMLElement | null;
+    setSelectedIncident(alert);
+  };
+
+  // The incident window: the keyboard starts on Close, Escape closes it, and the focus goes back to where it came from
+  useEffect(() => {
+    if (!selectedIncident) return;
+    closeIncident.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setSelectedIncident(null);
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      openedFrom.current?.focus();
+    };
+  }, [selectedIncident]);
+
   // Parse logs on mount
   useEffect(() => {
-    const parsed = parseCSVLogs(initialCSVSample);
+    const parsed = parseCSVLogs(sampleLogs);
     setLogs(parsed);
   }, []);
 
@@ -107,7 +103,7 @@ export default function App() {
   };
 
   const handleResetLogs = () => {
-    const parsed = parseCSVLogs(initialCSVSample);
+    const parsed = parseCSVLogs(sampleLogs);
     setLogs(parsed);
   };
 
@@ -123,29 +119,30 @@ export default function App() {
           <div>
             <div className="flex items-center gap-2">
               <span className="font-display font-bold text-base text-white tracking-tight uppercase">
-                AEGIS <span className="text-red-500 italic">SOC-DETECTOR</span>
+                SOC <span className="text-red-500 italic">SENTINEL</span>
               </span>
-              <span className="text-[9px] font-mono text-red-400 font-bold bg-red-950/40 px-1.5 py-0.5 rounded border border-red-800/40">
-                PRO PORTFOLIO
+              <span className="text-[11px] font-mono text-red-400 font-bold bg-red-950/40 px-1.5 py-0.5 rounded border border-red-800/40">
+                SAMPLE DATA
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 font-medium">Automated Security Log Analyzer & Threat Detection System</p>
+            <p className="text-xs text-slate-400 font-medium">Automated Security Log Analyzer & Threat Detection System</p>
           </div>
         </div>
 
-        {/* Analyst Credentials block */}
-        <div className="flex items-center gap-4 bg-slate-900 px-4 py-1.5 rounded-lg border border-slate-800">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-xs font-mono text-emerald-400">SYSTEM: ACTIVE</span>
-          </div>
-          <div className="h-6 w-px bg-slate-800" />
-          <div className="text-right">
-            <span className="text-[10px] uppercase tracking-widest text-slate-500 font-bold leading-none block mb-0.5">Analyst Station</span>
-            <span className="text-xs font-semibold text-slate-200 block">FrsxIzwan.MFI@gmail.com</span>
-          </div>
-          <div className="p-1.5 bg-slate-950 border border-slate-800 rounded text-slate-400">
-            <User className="w-3.5 h-3.5" />
+        <div className="flex items-center gap-4">
+          {home && (
+            <a href={home} className="shrink-0 py-1.5 text-xs font-semibold text-slate-200 underline underline-offset-4 hover:text-white">
+              ← {import.meta.env.VITE_HOME_LABEL ?? 'Back'}
+            </a>
+          )}
+          <div className="hidden sm:flex items-center gap-3 bg-slate-900 px-4 py-1.5 rounded-lg border border-slate-800">
+            <div className="text-right">
+              <span className="text-[11px] uppercase tracking-widest text-slate-400 font-bold leading-none block mb-0.5">Made by</span>
+              <span className="text-xs font-semibold text-slate-200 block">Faris Izwan</span>
+            </div>
+            <div className="p-1.5 bg-slate-950 border border-slate-800 rounded text-slate-400">
+              <User className="w-3.5 h-3.5" />
+            </div>
           </div>
         </div>
       </header>
@@ -153,119 +150,44 @@ export default function App() {
       {/* 2. BODY CONTENT LAYOUT */}
       <div className="flex-1 flex flex-col md:flex-row">
         {/* Left hand Sidebar Nav */}
-        <nav className="md:w-64 bg-slate-950 border-r border-slate-900 p-4 flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-x-visible">
+        <nav className="md:w-64 md:shrink-0 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-900 p-4 flex flex-row md:flex-col gap-2 overflow-x-auto md:overflow-x-visible">
           <div className="hidden md:block pb-2 mb-2 border-b border-slate-900">
-            <span className="text-[10px] font-bold text-slate-500 tracking-wider uppercase font-mono">Triage Workspace</span>
+            <span className="text-[11px] font-bold text-slate-400 tracking-wider uppercase font-mono">Triage Workspace</span>
           </div>
 
-          {/* Navigation Buttons */}
-          <button
-            onClick={() => setActiveTab('dashboard')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold transition-all text-left border ${
-              activeTab === 'dashboard'
-                ? 'bg-slate-900 border-slate-700 text-white font-bold shadow-md'
-                : 'border-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200'
-            }`}
-          >
-            <div className={`w-1 h-3 rounded-full ${activeTab === 'dashboard' ? 'bg-red-500' : 'bg-transparent'}`} />
-            <Layers className="w-3.5 h-3.5" />
-            <span>SOC Dashboard</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('logs')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold transition-all text-left border ${
-              activeTab === 'logs'
-                ? 'bg-slate-900 border-slate-700 text-white font-bold shadow-md'
-                : 'border-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200'
-            }`}
-          >
-            <div className={`w-1 h-3 rounded-full ${activeTab === 'logs' ? 'bg-red-500' : 'bg-transparent'}`} />
-            <Database className="w-3.5 h-3.5" />
-            <span>Security Log Viewer</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('rules')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold transition-all text-left border ${
-              activeTab === 'rules'
-                ? 'bg-slate-900 border-slate-700 text-white font-bold shadow-md'
-                : 'border-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200'
-            }`}
-          >
-            <div className={`w-1 h-3 rounded-full ${activeTab === 'rules' ? 'bg-red-500' : 'bg-transparent'}`} />
-            <Sliders className="w-3.5 h-3.5" />
-            <span>Rule Configurator</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('terminal')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold transition-all text-left border ${
-              activeTab === 'terminal'
-                ? 'bg-slate-900 border-slate-700 text-white font-bold shadow-md'
-                : 'border-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200'
-            }`}
-          >
-            <div className={`w-1 h-3 rounded-full ${activeTab === 'terminal' ? 'bg-red-500' : 'bg-transparent'}`} />
-            <Terminal className="w-3.5 h-3.5" />
-            <span>Execution Console</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('report')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold transition-all text-left border ${
-              activeTab === 'report'
-                ? 'bg-slate-900 border-slate-700 text-white font-bold shadow-md'
-                : 'border-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200'
-            }`}
-          >
-            <div className={`w-1 h-3 rounded-full ${activeTab === 'report' ? 'bg-red-500' : 'bg-transparent'}`} />
-            <FileText className="w-3.5 h-3.5" />
-            <span>Triage Incident Report</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('code')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold transition-all text-left border ${
-              activeTab === 'code'
-                ? 'bg-slate-900 border-slate-700 text-white font-bold shadow-md'
-                : 'border-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200'
-            }`}
-          >
-            <div className={`w-1 h-3 rounded-full ${activeTab === 'code' ? 'bg-red-500' : 'bg-transparent'}`} />
-            <FolderCode className="w-3.5 h-3.5" />
-            <span>Python Codebase</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('guide')}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded text-xs font-semibold transition-all text-left border ${
-              activeTab === 'guide'
-                ? 'bg-slate-900 border-slate-700 text-white font-bold shadow-md'
-                : 'border-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200'
-            }`}
-          >
-            <div className={`w-1 h-3 rounded-full ${activeTab === 'guide' ? 'bg-red-500' : 'bg-transparent'}`} />
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>SOC Portfolio Guide</span>
-          </button>
+          {tabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              onClick={() => setActiveTab(id)}
+              aria-current={activeTab === id ? 'page' : undefined}
+              className={`shrink-0 md:w-full whitespace-nowrap flex items-center gap-3 px-3 py-2.5 md:py-2 rounded text-xs font-semibold transition-all text-left border ${
+                activeTab === id
+                  ? 'bg-slate-900 border-slate-700 text-white font-bold shadow-md'
+                  : 'border-transparent text-slate-400 hover:bg-slate-900/50 hover:text-slate-200'
+              }`}
+            >
+              <span className={`w-1 h-3 rounded-full ${activeTab === id ? 'bg-red-500' : 'bg-transparent'}`} />
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
+            </button>
+          ))}
 
           {/* Project Context Sidebar Widget */}
           <div className="hidden md:block mt-auto p-3 bg-slate-900/50 rounded border border-slate-900">
-            <p className="text-[10px] uppercase text-slate-500 font-bold mb-1 font-mono">Project Context</p>
-            <p className="text-[11px] text-slate-400 leading-tight italic font-mono">AEGIS Risk Engine v2.4.0</p>
+            <p className="text-[11px] uppercase text-slate-400 font-bold mb-1 font-mono">Project Context</p>
+            <p className="text-xs text-slate-400 leading-tight italic font-mono">Rules and scoring by Faris Izwan</p>
           </div>
         </nav>
 
         {/* Main Display Pane */}
-        <main className="flex-1 p-6 overflow-y-auto bg-[#07090e] relative z-10 select-text">
+        <main className="flex-1 min-w-0 p-4 md:p-6 overflow-y-auto bg-[#07090e] relative z-10 select-text">
           {activeTab === 'dashboard' && (
             <DashboardView 
               alerts={alerts} 
               metrics={metrics} 
               logs={logs}
               onTabChange={setActiveTab}
-              onAlertSelect={setSelectedIncident}
+              onAlertSelect={inspect}
             />
           )}
 
@@ -314,30 +236,28 @@ export default function App() {
       </div>
 
       {/* 3. FOOTER */}
-      <footer className="bg-slate-900 border-t border-slate-800 px-6 py-2.5 text-[10px] text-slate-500 font-mono flex flex-col sm:flex-row items-center justify-between select-none relative z-20">
-        <span>© 2026 CYBERSECURITY OPERATIONS CENTER (SOC) - TIER 2 TRIAGE LAB</span>
-        <div className="flex items-center gap-1.5 mt-1 sm:mt-0">
-          <Clock className="w-3.5 h-3.5 text-slate-600" />
-          <span>Active Session UTC: 2026-07-01 19:21:27</span>
-        </div>
+      <footer className="bg-slate-900 border-t border-slate-800 px-6 py-2.5 text-[11px] text-slate-400 font-mono flex flex-col sm:flex-row items-center justify-between select-none relative z-20">
+        <span>Sample data only. Nothing you change here leaves this browser.</span>
       </footer>
 
       {/* 4. FORENSIC TRIAGE OVERLAY DIALOG MODAL */}
       {selectedIncident && (
-        <div className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fadeIn">
+        <div role="dialog" aria-modal="true" aria-label={selectedIncident.title} className="fixed inset-0 bg-black/90 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-fadeIn">
           <div className="bg-slate-900 border border-slate-800 rounded-lg w-full max-w-2xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
             {/* Modal Header */}
-            <div className="bg-slate-950 px-5 py-4 border-b border-slate-850 flex items-center justify-between">
+            <div className="bg-slate-950 px-5 py-4 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-red-500" />
                 <span className="font-mono text-xs font-bold text-slate-400">FORENSIC INVESTIGATION FILE</span>
-                <span className="text-[10px] font-bold px-1.5 py-0.5 bg-red-950/60 text-red-400 border border-red-900/40 rounded">
+                <span className="text-[11px] font-bold px-1.5 py-0.5 bg-red-950/60 text-red-400 border border-red-900/40 rounded">
                   {selectedIncident.alert_id}
                 </span>
               </div>
-              <button 
+              <button
+                ref={closeIncident}
+                aria-label="Close"
                 onClick={() => setSelectedIncident(null)}
-                className="p-1 text-slate-500 hover:text-white bg-slate-900 hover:bg-slate-800 rounded-lg border border-slate-800 transition-all active:scale-95"
+                className="p-1 text-slate-400 hover:text-white bg-slate-900 hover:bg-slate-800 rounded-lg border border-slate-800 transition-all active:scale-95"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -351,35 +271,35 @@ export default function App() {
                 <h4 className="font-display font-semibold text-slate-100 text-sm">
                   {selectedIncident.title}
                 </h4>
-                <p className="text-xs text-slate-300 leading-relaxed bg-slate-950 p-3 rounded-lg border border-slate-850">
+                <p className="text-xs text-slate-300 leading-relaxed bg-slate-950 p-3 rounded-lg border border-slate-800">
                   {selectedIncident.details}
                 </p>
               </div>
 
               {/* Alert Meta metrics */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-850 text-center">
-                  <span className="text-[9px] uppercase font-semibold text-slate-500 tracking-wider block">Risk Level</span>
+                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800 text-center">
+                  <span className="text-[11px] uppercase font-semibold text-slate-400 tracking-wider block">Risk Level</span>
                   <span className={`text-xs font-bold block mt-0.5 ${
                     selectedIncident.risk_classification === 'CRITICAL' ? 'text-red-400' : selectedIncident.risk_classification === 'HIGH' ? 'text-amber-400' : 'text-slate-300'
                   }`}>
                     {selectedIncident.risk_classification}
                   </span>
                 </div>
-                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-850 text-center">
-                  <span className="text-[9px] uppercase font-semibold text-slate-500 tracking-wider block">Score Index</span>
+                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800 text-center">
+                  <span className="text-[11px] uppercase font-semibold text-slate-400 tracking-wider block">Score Index</span>
                   <span className="text-sm font-extrabold font-mono block mt-0.5 text-slate-100">
                     {selectedIncident.risk_score}/100
                   </span>
                 </div>
-                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-850 text-center">
-                  <span className="text-[9px] uppercase font-semibold text-slate-500 tracking-wider block">Target User</span>
+                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800 text-center">
+                  <span className="text-[11px] uppercase font-semibold text-slate-400 tracking-wider block">Target User</span>
                   <span className="text-xs font-semibold block mt-0.5 text-slate-200 truncate" title={selectedIncident.primary_actor}>
                     {selectedIncident.primary_actor}
                   </span>
                 </div>
-                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-850 text-center">
-                  <span className="text-[9px] uppercase font-semibold text-slate-500 tracking-wider block">Attacking IP</span>
+                <div className="bg-slate-950/60 p-3 rounded-lg border border-slate-800 text-center">
+                  <span className="text-[11px] uppercase font-semibold text-slate-400 tracking-wider block">Attacking IP</span>
                   <span className="text-xs font-mono block mt-0.5 text-slate-200 truncate" title={selectedIncident.ip_address}>
                     {selectedIncident.ip_address}
                   </span>
@@ -388,19 +308,19 @@ export default function App() {
 
               {/* Connected events / forensic evidence */}
               <div className="space-y-2">
-                <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wide block">Forensic Log Evidence</span>
+                <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wide block">Forensic Log Evidence</span>
                 
-                <div className="bg-slate-950 border border-slate-850 rounded-lg overflow-hidden">
-                  <div className="max-h-36 overflow-y-auto divide-y divide-slate-900/40 text-[10px] font-mono">
+                <div className="bg-slate-950 border border-slate-800 rounded-lg overflow-hidden">
+                  <div className="max-h-36 overflow-y-auto divide-y divide-slate-900/40 text-[11px] font-mono">
                     {logs.filter(l => selectedIncident.triggered_logs.includes(l.id)).map((ev) => (
                       <div key={ev.id} className="p-2.5 hover:bg-slate-900/20 flex flex-col md:flex-row md:items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="text-slate-500">[{ev.id}]</span>
+                          <span className="text-slate-400">[{ev.id}]</span>
                           <span className="text-slate-400">{ev.timestamp.toISOString().replace('T', ' ').substring(0, 19)}</span>
                           <span className="font-semibold text-slate-300">{ev.username}</span>
                         </div>
                         <div className="flex items-center gap-2">
-                          <span className={`px-1 rounded border text-[9px] uppercase ${ev.status === 'failed' ? 'bg-red-950/40 text-rose-400 border-rose-900/30' : 'bg-green-950/40 text-emerald-400 border-emerald-900/30'}`}>
+                          <span className={`px-1 rounded border text-[11px] uppercase ${ev.status === 'failed' ? 'bg-red-950/40 text-rose-400 border-rose-900/30' : 'bg-green-950/40 text-emerald-400 border-emerald-900/30'}`}>
                             {ev.status}
                           </span>
                           <span className="text-slate-400 font-sans max-w-xs truncate" title={ev.details}>{ev.details}</span>
@@ -413,7 +333,7 @@ export default function App() {
 
               {/* Remediation steps list */}
               <div className="space-y-2">
-                <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wide block">Containment Incident Playbook (NIST SP 800-61)</span>
+                <span className="text-[11px] font-mono font-bold text-slate-400 uppercase tracking-wide block">Containment Incident Playbook (NIST SP 800-61)</span>
                 
                 <div className="space-y-2">
                   {(selectedIncident.remediation_playbook || getRemediationPlaybook(selectedIncident.category)).map((step, sIdx) => (
@@ -429,7 +349,7 @@ export default function App() {
 
             {/* Modal Footer actions */}
             <div className="bg-slate-950 px-5 py-3 border-t border-slate-800 flex items-center justify-between">
-              <span className="text-[10px] font-mono text-slate-500">TRIAGE LEVEL: COMPLETED</span>
+              <span className="text-[11px] font-mono text-slate-400">TRIAGE LEVEL: COMPLETED</span>
               <button
                 onClick={() => {
                   setSelectedIncident(null);

@@ -127,13 +127,12 @@ export function parseCSVLogs(csvContent: string): LogRecord[] {
     });
 
     try {
+      // Like log_parser.py: a time without a zone is taken as UTC, and a row without a readable time is skipped.
+      // Otherwise the result would depend on the time zone of whoever opens the page.
       const timestampStr = row['timestamp'] || '';
-      let timestamp = new Date(timestampStr);
-      if (isNaN(timestamp.getTime())) {
-        // Try parsing YYYY-MM-DD HH:MM:SS format
-        const t = timestampStr.replace(' ', 'T');
-        timestamp = new Date(t);
-      }
+      const iso = timestampStr.replace(' ', 'T');
+      const timestamp = new Date(/T.*(Z|[+-]\d{2}:?\d{2})$/i.test(iso) || !iso.includes('T') ? iso : `${iso}Z`);
+      if (isNaN(timestamp.getTime())) continue;
 
       const id = i;
       const username = row['username'] || '';
@@ -357,7 +356,7 @@ export function detectThreats(records: LogRecord[], settings: RuleSettings): Sec
   // --- DETECTION ANALYTICS 4: UNUSUAL TIMES ---
   records.forEach(log => {
     if (log.event_type === 'login' && log.status === 'success') {
-      const loginHour = log.timestamp.getHours();
+      const loginHour = log.timestamp.getUTCHours();
       
       // Vulnerable window: 2:00 AM to 5:00 AM (inclusive)
       if (loginHour >= 2 && loginHour <= 5) {
@@ -368,7 +367,7 @@ export function detectThreats(records: LogRecord[], settings: RuleSettings): Sec
         let alreadyAlerted = false;
         for (const alert of alerts) {
           if (alert.category === 'UNUSUAL_TIME' && alert.primary_actor === log.username) {
-            if (alert.timestamp.toDateString() === log.timestamp.toDateString()) {
+            if (alert.timestamp.toISOString().slice(0, 10) === log.timestamp.toISOString().slice(0, 10)) {
               alreadyAlerted = true;
               break;
             }
@@ -377,8 +376,8 @@ export function detectThreats(records: LogRecord[], settings: RuleSettings): Sec
         if (alreadyAlerted) return;
 
         const hourStr = String(loginHour).padStart(2, '0');
-        const minStr = String(log.timestamp.getMinutes()).padStart(2, '0');
-        const desc = `Interactive logon by user '${log.username}' at ${log.raw_timestamp} (${hourStr}:${minStr} local time) which is outside normal working hours (Off-hours window: 2:00AM - 5:00AM).`;
+        const minStr = String(log.timestamp.getUTCMinutes()).padStart(2, '0');
+        const desc = `Interactive logon by user '${log.username}' at ${log.raw_timestamp} (${hourStr}:${minStr} UTC) which is outside normal working hours (Off-hours window: 2:00AM - 5:00AM).`;
         
         const sev = log.is_admin ? 'HIGH' : 'MEDIUM';
         const title = log.is_admin ? 'Administrative Login during Anomalous Hours' : 'User Logon during Anomalous Hours';

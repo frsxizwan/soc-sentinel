@@ -26,7 +26,7 @@ export default function RulesEditor({ settings, onSettingsChange, triggeredAlert
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Controls Segment Left (7 Cols) */}
       <div className="lg:col-span-7 bg-[#0b0f19] border border-slate-900 rounded p-5 space-y-6 shadow-md">
-        <div className="border-b border-slate-850 pb-3 mb-4 flex items-center gap-2">
+        <div className="border-b border-slate-800 pb-3 mb-4 flex items-center gap-2">
           <Sliders className="w-4 h-4 text-red-500" />
           <h4 className="text-sm font-display font-semibold text-slate-200">Adjust SOC Alarm Threshold Constraints</h4>
         </div>
@@ -42,11 +42,12 @@ export default function RulesEditor({ settings, onSettingsChange, triggeredAlert
                 {settings.bruteForceLimit} failed attempts
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-400 leading-relaxed">
               The number of consecutive failed authentication events logged before triggering a BRUTE_FORCE alert. Lower thresholds catch more slow attacks but increase false positives on forgotten passwords.
             </p>
             <input
               type="range"
+              aria-label="Brute-Force Login Failure Threshold"
               min="2"
               max="10"
               step="1"
@@ -66,11 +67,12 @@ export default function RulesEditor({ settings, onSettingsChange, triggeredAlert
                 {settings.bruteForceWindow} seconds ({Math.round(settings.bruteForceWindow / 60)} mins)
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-400 leading-relaxed">
               The sliding time-window constraint in seconds used to bundle failed authentications coming from the same IP. Adversaries often space attacks to bypass short windows.
             </p>
             <input
               type="range"
+              aria-label="Brute-Force Correlation Window"
               min="60"
               max="1800"
               step="60"
@@ -90,11 +92,12 @@ export default function RulesEditor({ settings, onSettingsChange, triggeredAlert
                 {settings.travelWindow} seconds ({Math.round(settings.travelWindow / 60)} mins)
               </span>
             </div>
-            <p className="text-[11px] text-slate-400 leading-relaxed">
+            <p className="text-xs text-slate-400 leading-relaxed">
               The time constraint allowed between two successful logins from different IP addresses. If a single user logs in from an office workstation and then from a VPN IP within this window, we flag impossible velocity.
             </p>
             <input
               type="range"
+              aria-label="Impossible Travel Geographical Threshold"
               min="60"
               max="3600"
               step="60"
@@ -108,7 +111,7 @@ export default function RulesEditor({ settings, onSettingsChange, triggeredAlert
 
       {/* Real-time Alert Impact Right (5 Cols) */}
       <div className="lg:col-span-5 bg-[#0b0f19] border border-slate-900 rounded p-5 flex flex-col justify-between shadow-md">
-        <div className="border-b border-slate-850 pb-3 mb-4">
+        <div className="border-b border-slate-800 pb-3 mb-4">
           <h4 className="text-sm font-display font-semibold text-slate-200">Real-time Rule Output Profile</h4>
         </div>
 
@@ -139,8 +142,8 @@ export default function RulesEditor({ settings, onSettingsChange, triggeredAlert
         </div>
 
         {/* SOC Analysis Guidelines box */}
-        <div className="bg-slate-950/50 rounded p-3.5 border border-slate-850 space-y-2 text-xs text-slate-450">
-          <span className="font-bold text-slate-300 block uppercase tracking-wider text-[10px] font-mono">Tuning Rationale (SOC Thinking)</span>
+        <div className="bg-slate-950/50 rounded p-3.5 border border-slate-800 space-y-2 text-xs text-slate-400">
+          <span className="font-bold text-slate-300 block uppercase tracking-wider text-[11px] font-mono">Tuning Rationale (SOC Thinking)</span>
           <p className="leading-relaxed">
             SOC analysts constantly audit SIEM correlation thresholds. In an active security incident, an analyst might "tighten" rule windows to detect low-and-slow exfiltration patterns or password spraying, and "relax" rules during system maintenance to reduce alert exhaustion.
           </p>
