@@ -65,7 +65,7 @@ export default function CodeExplorer() {
             <Info className="w-3.5 h-3.5" />
             SOC Portfolio Note
           </div>
-          All modules run purely on the Python Standard Library (3.8+). Resilient to missing inputs, empty rows, and malformed timestamps.
+          Uses only the Python standard library. Tested on Python 3.10, 3.12 and 3.14, with missing values, empty rows and broken timestamps.
         </div>
       </div>
 

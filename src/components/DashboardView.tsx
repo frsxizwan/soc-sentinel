@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Shield, ShieldAlert, ShieldCheck, AlertTriangle, Users, Database, Globe, ArrowRight, ExternalLink, Activity, Play } from 'lucide-react';
 import { SecurityAlert, SecurityMetrics, LogRecord } from '../utils/securityEngine';
 
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
 interface DashboardViewProps {
   alerts: SecurityAlert[];
   metrics: SecurityMetrics;
@@ -32,7 +34,8 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
 
   // Calculate some simple stats
   const totalLogs = logs.length;
-  const adminLogins = logs.filter(l => l.is_admin && l.event_type === 'login' && l.status === 'success').length;
+  const adminLogins = logs.filter(l => l.is_admin && l.event_type === 'login' && l.status === 'success');
+  const suspectLogins = adminLogins.filter(l => alerts.some(a => a.triggered_logs.includes(l.id))).length;
   const failedEvents = logs.filter(l => l.status === 'failed').length;
 
   return (
@@ -114,11 +117,11 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
           <div className="space-y-1">
             <span className="text-xs text-slate-400 font-medium uppercase tracking-wider block font-mono">Administrative Sessions</span>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl font-display font-bold text-white">{adminLogins}</span>
+              <span className="text-3xl font-display font-bold text-white">{adminLogins.length}</span>
               <span className="text-xs text-slate-400">Logons</span>
             </div>
-            <span className="text-[11px] text-emerald-400 font-semibold block mt-1">
-              Authorized domain configs
+            <span className={`text-[11px] font-semibold block mt-1 ${suspectLogins ? 'text-red-400' : 'text-emerald-400'}`}>
+              {suspectLogins ? `${suspectLogins} of them in an alert` : 'None of them in an alert'}
             </span>
           </div>
           <div className="p-3 bg-slate-800/80 text-slate-400 rounded">
@@ -186,7 +189,7 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
                   <span className="h-2 w-2 rounded-full bg-rose-500" />
                   Critical (81-100)
                 </div>
-                <span className="font-mono text-slate-300 font-medium">{metrics.counts.CRITICAL} alert(s)</span>
+                <span className="font-mono text-slate-300 font-medium">{plural(metrics.counts.CRITICAL, 'alert')}</span>
               </div>
               <div className="w-full h-1.5 bg-slate-950 rounded overflow-hidden">
                 <div 
@@ -201,7 +204,7 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
                   <span className="h-2 w-2 rounded-full bg-amber-500" />
                   High (61-80)
                 </div>
-                <span className="font-mono text-slate-300 font-medium">{metrics.counts.HIGH} alert(s)</span>
+                <span className="font-mono text-slate-300 font-medium">{plural(metrics.counts.HIGH, 'alert')}</span>
               </div>
               <div className="w-full h-1.5 bg-slate-950 rounded overflow-hidden">
                 <div 
@@ -216,7 +219,7 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
                   <span className="h-2 w-2 rounded-full bg-slate-400" />
                   Medium (31-60)
                 </div>
-                <span className="font-mono text-slate-300 font-medium">{metrics.counts.MEDIUM} alert(s)</span>
+                <span className="font-mono text-slate-300 font-medium">{plural(metrics.counts.MEDIUM, 'alert')}</span>
               </div>
               <div className="w-full h-1.5 bg-slate-950 rounded overflow-hidden">
                 <div 
@@ -231,7 +234,7 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
                   <span className="h-2 w-2 rounded-full bg-emerald-500" />
                   Low (0-30)
                 </div>
-                <span className="font-mono text-slate-300 font-medium">{metrics.counts.LOW} alert(s)</span>
+                <span className="font-mono text-slate-300 font-medium">{plural(metrics.counts.LOW, 'alert')}</span>
               </div>
               <div className="w-full h-1.5 bg-slate-950 rounded overflow-hidden">
                 <div 
@@ -248,9 +251,9 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
           <div className="border-b border-slate-800 pb-3 mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Globe className="w-4 h-4 text-red-500" />
-              <h4 className="text-sm font-display font-semibold text-slate-200">Threat Intel Actors Profiling</h4>
+              <h4 className="text-sm font-display font-semibold text-slate-200">Who is behind the alerts</h4>
             </div>
-            <span className="text-[11px] font-mono text-slate-400 font-semibold uppercase">Top targeted assets</span>
+            <span className="text-[11px] font-mono text-slate-400 font-semibold uppercase">Top 4</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 flex-1">
@@ -268,7 +271,7 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
                     <div key={ip} className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="font-medium text-slate-300">{ip}</span>
-                        <span className="text-slate-400">{count} incident(s)</span>
+                        <span className="text-slate-400">{plural(count, 'incident')}</span>
                       </div>
                       <div className="w-full h-1.5 bg-slate-950 rounded overflow-hidden">
                         {/* Calculate ratio relative to highest value */}
@@ -297,7 +300,7 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
                     <div key={user} className="space-y-1">
                       <div className="flex justify-between text-xs">
                         <span className="font-medium text-slate-300">{user}</span>
-                        <span className="text-slate-400">{count} incident(s)</span>
+                        <span className="text-slate-400">{plural(count, 'incident')}</span>
                       </div>
                       <div className="w-full h-1.5 bg-slate-950 rounded overflow-hidden">
                         <div 
@@ -315,7 +318,7 @@ export default function DashboardView({ alerts, metrics, logs, onTabChange, onAl
           <div className="mt-5 bg-slate-950/60 rounded p-3 border border-slate-900 flex items-center justify-between">
             <div className="text-xs text-slate-400 flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Real-time CSV database loaded securely. All changes propagate instantly.</span>
+              <span>Sample log loaded. Changes show up here right away.</span>
             </div>
             <button 
               onClick={() => onTabChange('logs')}

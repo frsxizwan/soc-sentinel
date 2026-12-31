@@ -190,7 +190,7 @@ class ReportGenerator:
         
         # 4. REMEDIATION RECOMMENDATIONS
         if total_threats > 0:
-            lines.append("4. TACTICAL REMEDIATION PLAYBOOKS (NIST SP 800-61 COOLDOWN)")
+            lines.append("4. TACTICAL REMEDIATION PLAYBOOKS (NIST SP 800-61)")
             lines.append(section_border)
             # Gather unique categories to prevent duplicating playbooks
             categories_handled = set()

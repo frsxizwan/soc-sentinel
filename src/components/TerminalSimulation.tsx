@@ -173,7 +173,7 @@ export default function TerminalSimulation({ logs, alerts, metrics, onSimComplet
         <div>
           <h4 className="text-sm font-display font-semibold text-slate-200">Simulate Triage CLI Execution</h4>
           <p className="text-xs text-slate-400 mt-1">
-            Orchestrates the parsed log data against active heuristics and writes structural reports locally.
+            Shows what the Python version prints when it reads this log. It is a replay in your browser, nothing is written to your computer.
           </p>
         </div>
         <div className="flex items-center gap-3 self-start md:self-center font-mono">

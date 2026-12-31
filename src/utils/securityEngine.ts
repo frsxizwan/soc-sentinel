@@ -272,7 +272,9 @@ export function detectThreats(records: LogRecord[], settings: RuleSettings): Sec
       } else {
         // Password Spray
         const triggered = [...failuresFromIp].reverse();
-        const desc = `IP address ${ip} conducted password-spraying attacks against ${targetedUsers.size} accounts (${Array.from(targetedUsers).slice(0, 4).join(', ')}...) with ${failuresFromIp.length} total failures in a ${Math.round(settings.bruteForceWindow / 60)}-minute window.`;
+        const names = Array.from(targetedUsers).sort();
+        const listed = names.slice(0, 4).join(', ') + (names.length > 4 ? '...' : '');
+        const desc = `IP address ${ip} conducted password-spraying attacks against ${names.length} accounts (${listed}) with ${failuresFromIp.length} total failures in a ${Math.round(settings.bruteForceWindow / 60)}-minute window.`;
         createAlert(
           "Password Spray Attack Detected",
           "PASSWORD_SPRAY",
@@ -377,7 +379,7 @@ export function detectThreats(records: LogRecord[], settings: RuleSettings): Sec
 
         const hourStr = String(loginHour).padStart(2, '0');
         const minStr = String(log.timestamp.getUTCMinutes()).padStart(2, '0');
-        const desc = `Interactive logon by user '${log.username}' at ${log.raw_timestamp} (${hourStr}:${minStr} UTC) which is outside normal working hours (Off-hours window: 2:00AM - 5:00AM).`;
+        const desc = `Interactive logon by user '${log.username}' at ${log.raw_timestamp} (${hourStr}:${minStr} UTC) which is outside normal working hours (Off-hours window: 02:00 to 05:59 UTC).`;
         
         const sev = log.is_admin ? 'HIGH' : 'MEDIUM';
         const title = log.is_admin ? 'Administrative Login during Anomalous Hours' : 'User Logon during Anomalous Hours';
@@ -602,7 +604,7 @@ export function compileTextReport(
 
   // 4. REMEDIATION PLAYBOOKS
   if (totalThreats > 0) {
-    lines.push("4. TACTICAL REMEDIATION PLAYBOOKS (NIST SP 800-61 COOLDOWN)");
+    lines.push("4. TACTICAL REMEDIATION PLAYBOOKS (NIST SP 800-61)");
     lines.push(section_border);
     const categoriesHandled = new Set<string>();
     

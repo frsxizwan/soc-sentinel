@@ -148,8 +148,10 @@ class ThreatDetector:
                         )
                 else:
                     # PASSWORD SPRAY DETECTED
-                    details = (f"IP address {ip} conducted password-spraying attacks against {len(targeted_users)} accounts "
-                               f"({', '.join(list(targeted_users)[:4])}...) with {len(failures_from_ip)} total failures in a {round(window_seconds / 60)}-minute window.")
+                    names = sorted(targeted_users)
+                    listed = ', '.join(names[:4]) + ('...' if len(names) > 4 else '')
+                    details = (f"IP address {ip} conducted password-spraying attacks against {len(names)} accounts "
+                               f"({listed}) with {len(failures_from_ip)} total failures in a {round(window_seconds / 60)}-minute window.")
                     self._create_alert(
                         title="Password Spray Attack Detected",
                         category="PASSWORD_SPRAY",
@@ -264,7 +266,7 @@ class ThreatDetector:
 
                     details = (f"Interactive logon by user '{log['username']}' at {log['raw_timestamp']} "
                                f"({login_hour:02d}:{log['timestamp'].minute:02d} UTC) which is outside "
-                               f"normal working hours (Off-hours window: {start_hour}AM-{end_hour}AM).")
+                               f"normal working hours (Off-hours window: {start_hour:02d}:00 to {end_hour:02d}:59 UTC).")
                     
                     # Off-hours logins by admins are treated with higher baseline severity
                     sev = "HIGH" if log['is_admin'] else "MEDIUM"

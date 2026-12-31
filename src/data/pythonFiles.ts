@@ -24,7 +24,7 @@ export const pythonFiles: PythonFile[] = [
     name: "main.py",
     path: "main.py",
     language: "python",
-    description: "The CLI orchestrator. Ingests arguments, coordinates parser, threat detector, and risk engine, and displays beautiful terminal feeds.",
+    description: "The CLI orchestrator. Ingests arguments, coordinates parser, threat detector, and risk engine, and prints the results in the terminal.",
     code: mainPy,
   },
   {
@@ -45,14 +45,14 @@ export const pythonFiles: PythonFile[] = [
     name: "risk_engine.py",
     path: "risk_engine.py",
     language: "python",
-    description: "The mathematical risk compiler. Calculates risk metrics (0-100) combining base signature severity with security multipliers: compromise outcomes, administrative credentials, public vs private subnets, and repeated alarms.",
+    description: "Calculates risk metrics (0-100) combining base signature severity with security multipliers: compromise outcomes, administrative credentials, public vs private subnets, and repeated alarms.",
     code: risk_enginePy,
   },
   {
     name: "report_generator.py",
     path: "report_generator.py",
     language: "python",
-    description: "The Incident Report Compiler. Translates incident metrics, top offenders, chronologies, and detections into highly polished, executive TXT briefs and structured machine JSON records with remediation checklists.",
+    description: "Turns the alerts, the top offenders and the timeline into a text report and a JSON file, with a checklist of what to do next.",
     code: report_generatorPy,
   },
   {
@@ -66,7 +66,7 @@ export const pythonFiles: PythonFile[] = [
     name: "requirements.txt",
     path: "requirements.txt",
     language: "text",
-    description: "The dependencies definition file. This system is designed for maximum portability using the Python Standard Library (3.8+), ensuring zero external dependency bloat.",
+    description: "The list of packages to install: none. Everything comes from the Python standard library.",
     code: requirementsTxt,
   },
   {

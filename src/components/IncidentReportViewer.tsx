@@ -153,7 +153,7 @@ export default function IncidentReportViewer({ alerts, metrics, logs, ruleSettin
               </div>
               <div>
                 <span className="text-xs font-semibold text-slate-200 block font-sans">Critical Triage Active</span>
-                <span className="text-[11px] text-slate-400">MITRE ATT&CK Mapping Complete</span>
+                <span className="text-[11px] text-slate-400">Waiting for an analyst</span>
               </div>
             </div>
           </div>
@@ -162,7 +162,7 @@ export default function IncidentReportViewer({ alerts, metrics, logs, ruleSettin
         {/* SOC Analyst Credits */}
         <div className="mt-6 bg-slate-950/40 p-3 border border-slate-900 rounded text-xs text-slate-400 leading-relaxed font-sans">
           <span className="font-bold text-slate-300 block mb-1 font-mono uppercase tracking-wider text-[11px]">Incident Playbook</span>
-          Remediation playbooks are loaded based on standard NIST SP 800-61 containment strategies, supporting automated SOAR integrations.
+          The steps for each alert follow NIST SP 800-61, the guide for handling security incidents.
         </div>
       </div>
 
