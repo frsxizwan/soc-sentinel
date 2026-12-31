@@ -96,7 +96,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
   return (
     <div className="space-y-6">
       {/* Search and control row */}
-      <div className="bg-[#0b0f19] border border-slate-900 rounded p-4 flex flex-col md:flex-row gap-4 items-center justify-between shadow-md">
+      <div className="bg-[#0b0f19] border border-slate-900 rounded p-4 flex flex-col xl:flex-row gap-4 items-center justify-between shadow-md">
         <div className="flex-1 w-full flex flex-col md:flex-row gap-3 items-center">
           {/* Search bar */}
           <div className="relative w-full md:max-w-xs font-mono">
@@ -144,7 +144,7 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
         </div>
 
         {/* Action button triggers */}
-        <div className="flex items-center gap-3 w-full md:w-auto self-end md:self-center justify-end font-mono">
+        <div className="flex flex-wrap items-center gap-3 w-full xl:w-auto self-end xl:self-center justify-end font-mono">
           <button
             onClick={() => {
               setShowAddForm(!showAddForm);
@@ -317,14 +317,14 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
           <table className="w-full text-left border-collapse font-sans text-xs">
             <thead>
               <tr className="bg-slate-950/80 border-b border-slate-800 text-slate-400 uppercase font-mono tracking-wider font-semibold text-[11px]">
-                <th className="px-5 py-3">ID</th>
-                <th className="px-5 py-3">Timestamp (UTC)</th>
-                <th className="px-5 py-3">Username</th>
-                <th className="px-5 py-3">IP Address</th>
-                <th className="px-5 py-3">Event Type</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Activity Description</th>
-                <th className="px-5 py-3">Admin</th>
+                <th className="px-3 2xl:px-5 py-3">ID</th>
+                <th className="px-3 2xl:px-5 py-3 whitespace-nowrap">Timestamp (UTC)</th>
+                <th className="px-3 2xl:px-5 py-3">Username</th>
+                <th className="px-3 2xl:px-5 py-3">IP Address</th>
+                <th className="px-3 2xl:px-5 py-3">Event Type</th>
+                <th className="px-3 2xl:px-5 py-3">Status</th>
+                <th className="px-3 2xl:px-5 py-3">Activity Description</th>
+                <th className="px-3 2xl:px-5 py-3">Admin</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/40 text-slate-300 font-mono">
@@ -341,18 +341,18 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
 
                   return (
                     <tr key={log.id} className="hover:bg-slate-950/20 transition-all">
-                      <td className="px-5 py-3 text-slate-400 font-bold">{log.id}</td>
-                      <td className="px-5 py-3 text-slate-400 truncate max-w-[150px]">
+                      <td className="px-3 2xl:px-5 py-3 text-slate-400 font-bold">{log.id}</td>
+                      <td className="px-3 2xl:px-5 py-3 text-slate-400 whitespace-nowrap">
                         {log.timestamp.toISOString().replace('T', ' ').substring(0, 19)}
                       </td>
-                      <td className="px-5 py-3 font-semibold text-slate-200">{log.username}</td>
-                      <td className="px-5 py-3 text-slate-300 font-semibold">{log.ip_address}</td>
-                      <td className="px-5 py-3 truncate">
+                      <td className="px-3 2xl:px-5 py-3 font-semibold text-slate-200">{log.username}</td>
+                      <td className="px-3 2xl:px-5 py-3 text-slate-300 font-semibold">{log.ip_address}</td>
+                      <td className="px-3 2xl:px-5 py-3 whitespace-nowrap">
                         <span className="bg-slate-950 px-2 py-0.5 border border-slate-800 rounded font-bold text-[11px]">
                           {log.event_type}
                         </span>
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="px-3 2xl:px-5 py-3">
                         <span className={`inline-flex items-center gap-1 font-bold ${isFail ? 'text-rose-400' : isSuccess ? 'text-emerald-400' : 'text-slate-400'}`}>
                           {isFail ? (
                             <>
@@ -369,10 +369,10 @@ export default function LogViewer({ logs, onAddLog, onResetLogs }: LogViewerProp
                           )}
                         </span>
                       </td>
-                      <td className="px-5 py-3 text-slate-300 font-sans max-w-sm truncate" title={log.details}>
+                      <td className="px-3 2xl:px-5 py-3 text-slate-300 font-sans min-w-[12rem]">
                         {log.details}
                       </td>
-                      <td className="px-5 py-3">
+                      <td className="px-3 2xl:px-5 py-3">
                         {log.is_admin ? (
                           <span className="bg-rose-950/50 text-rose-400 border border-rose-900/30 font-bold text-[11px] px-1.5 py-0.5 rounded uppercase">
                             Admin
